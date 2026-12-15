@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isco-1221
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.communitysalesmarketingmanagement.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isco-1221")
+  (:iri-base "https://itonami.cloud/ns/community-sales-marketing-management#")
+
+  (class :community-sales-marketing-management/SalesOperation
+    (:extends [:kotoba/Resource])
+    (:implements [:community-sales-marketing-management/DomainGovernedArtifact])
+    (:primary-key :community-sales-marketing-management/operationId)
+    (:required [:community-sales-marketing-management/operationId :community-sales-marketing-management/operationName :community-sales-marketing-management/proposedDiscountRate :community-sales-marketing-management/finalPrice :community-sales-marketing-management/currentPhase :community-sales-marketing-management/isApproved :community-sales-marketing-management/actorId])
+    (:invariant "The advisor must not modify proposed discount rates or prices; it only evaluates and annotates.")
+    (:meaning "Advisor node in the langgraph StateGraph that evaluates proposed sales operations against registered product authority tables."))
+
+  (class :community-sales-marketing-management/ProductCatalogEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:community-sales-marketing-management/DomainGovernedArtifact])
+    (:primary-key :community-sales-marketing-management/productId)
+    (:required [:community-sales-marketing-management/productId :community-sales-marketing-management/productName :community-sales-marketing-management/authorityCeiling :community-sales-marketing-management/priceFloor :community-sales-marketing-management/registeredAt :community-sales-marketing-management/isActive :community-sales-marketing-management/operationId])
+    (:invariant "The governor's decision is deterministic given the same inputs; 'the customer is important' does not move arithmetic.")
+    (:meaning "Governor node in the langgraph StateGraph that enforces hard invariants (discount ceiling, price floor) and produces commit/hold decisions."))
+
+  (class :community-sales-marketing-management/GovernanceDecision
+    (:extends [:kotoba/Resource])
+    (:implements [:community-sales-marketing-management/DomainGovernedArtifact])
+    (:primary-key :community-sales-marketing-management/decisionId)
+    (:required [:community-sales-marketing-management/decisionId :community-sales-marketing-management/decisionOutcome :community-sales-marketing-management/governorRationale :community-sales-marketing-management/invariantCheckPassed :community-sales-marketing-management/decidedAt :community-sales-marketing-management/requiresHumanApproval :community-sales-marketing-management/operationId])
+    (:invariant "An operation must pass through all phases sequentially; no phase may be skipped.")
+    (:meaning "Core domain entity representing a sales or marketing operation flowing through the intake-advise-govern-decide-commit/hold pipeline."))
+
+  (class :community-sales-marketing-management/SalesActor
+    (:extends [:kotoba/Resource])
+    (:implements [:community-sales-marketing-management/DomainGovernedArtifact])
+    (:primary-key :community-sales-marketing-management/actorId)
+    (:required [:community-sales-marketing-management/actorId :community-sales-marketing-management/actorName :community-sales-marketing-management/actorRole :community-sales-marketing-management/identityHash :community-sales-marketing-management/registeredAt :community-sales-marketing-management/isActive])
+    (:invariant "Phase transitions must follow the defined StateGraph edges; invalid transitions are rejected.")
+    (:meaning "Enumeration of valid phases in the StateGraph: intake, advise, govern, decide, commit, hold."))
+
+  (class :community-sales-marketing-management/PhaseTransition
+    (:extends [:kotoba/Resource])
+    (:implements [:community-sales-marketing-management/DomainGovernedArtifact])
+    (:primary-key :community-sales-marketing-management/transitionId)
+    (:required [:community-sales-marketing-management/transitionId :community-sales-marketing-management/fromPhase :community-sales-marketing-management/toPhase :community-sales-marketing-management/triggeredBy :community-sales-marketing-management/transitionedAt :community-sales-marketing-management/isInterrupt :community-sales-marketing-management/operationId])
+    (:invariant "Audit ledger entries are append-only and immutable once recorded.")
+    (:meaning "Persistent store for sales operations, governance decisions, and audit ledger entries."))
+
+  (class :community-sales-marketing-management/AuditLedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:community-sales-marketing-management/DomainGovernedArtifact])
+    (:primary-key :community-sales-marketing-management/ledgerEntryId)
+    (:required [:community-sales-marketing-management/ledgerEntryId :community-sales-marketing-management/eventType :community-sales-marketing-management/payloadHash :community-sales-marketing-management/recordedAt :community-sales-marketing-management/isImmutable :community-sales-marketing-management/decisionId])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An immutable audit record capturing governance events for compliance and traceability."))
+
+  (relation :community-sales-marketing-management/operationBelongsToProduct
+    (:from :community-sales-marketing-management/SalesOperation)
+    (:to :community-sales-marketing-management/ProductCatalogEntry)
+    (:foreign-key :community-sales-marketing-management/operationId))
+
+  (relation :community-sales-marketing-management/operationHasDecision
+    (:from :community-sales-marketing-management/SalesOperation)
+    (:to :community-sales-marketing-management/GovernanceDecision)
+    (:foreign-key :community-sales-marketing-management/operationId))
+
+  (relation :community-sales-marketing-management/actorInitiatesOperation
+    (:from :community-sales-marketing-management/SalesActor)
+    (:to :community-sales-marketing-management/SalesOperation)
+    (:foreign-key :community-sales-marketing-management/actorId))
+
+  (relation :community-sales-marketing-management/operationHasPhaseTransitions
+    (:from :community-sales-marketing-management/SalesOperation)
+    (:to :community-sales-marketing-management/PhaseTransition)
+    (:foreign-key :community-sales-marketing-management/operationId))
+
+  (relation :community-sales-marketing-management/decisionRecordedInLedger
+    (:from :community-sales-marketing-management/GovernanceDecision)
+    (:to :community-sales-marketing-management/AuditLedgerEntry)
+    (:foreign-key :community-sales-marketing-management/decisionId))
+
+  (action :community-sales-marketing-management/intake-sales-operation
+    (:target :community-sales-marketing-management/SalesOperation)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create a new sales operation and transition it into the intake phase of the StateGraph pipeline."))
+
+  (action :community-sales-marketing-management/validate-discount-ceiling
+    (:target :community-sales-marketing-management/SalesOperation)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Check that the proposed discount rate does not exceed the product's registered authority ceiling. Arithmetic invariant, not negotiable."))
+
+  (action :community-sales-marketing-management/validate-price-floor
+    (:target :community-sales-marketing-management/SalesOperation)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Check that the final price does not fall below the registered price floor. Margin protection is arithmetic, not sentiment."))
+
+  (action :community-sales-marketing-management/govern-decision-commit
+    (:target :community-sales-marketing-management/GovernanceDecision)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Commit a governance decision after all hard invariants pass, advancing the operation to the commit phase."))
+
+  (action :community-sales-marketing-management/govern-decision-hold
+    (:target :community-sales-marketing-management/GovernanceDecision)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Hold a governance decision when invariants fail or human-approval interrupt is triggered, pausing the operation."))
+
+  (action :community-sales-marketing-management/register-product-catalog-entry
+    (:target :community-sales-marketing-management/ProductCatalogEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Register a new product with its authority ceiling and price floor into the governed catalog."))
+
+)
