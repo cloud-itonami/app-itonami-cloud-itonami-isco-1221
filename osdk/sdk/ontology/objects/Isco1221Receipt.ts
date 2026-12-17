@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { SalesOperation } from './SalesOperation.js';
+import type { Isco1221SchemeEntry } from './Isco1221SchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,27 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace PhaseTransition {
+export namespace Isco1221Receipt {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'executionMode'
-    | 'fromPhase'
     | 'governanceStatus'
-    | 'isInterrupt'
-    | 'operationId'
-    | 'toPhase'
-    | 'transitionedAt'
-    | 'transitionId'
-    | 'triggeredBy'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly operation: $SingleLinkAccessor<SalesOperation>;
+    readonly schemeEntry: $SingleLinkAccessor<Isco1221SchemeEntry>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -57,51 +64,45 @@ export namespace PhaseTransition {
     /**
      *   property status: active
      *
-     *   display name: 'FromPhase'
-     */
-    readonly fromPhase: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsInterrupt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isInterrupt: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'OperationId'
+     *   display name: 'ReceiptId'
      */
-    readonly operationId: $PropType['string'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'ToPhase'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly toPhase: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TransitionedAt'
+     *   display name: 'RootCid'
      */
-    readonly transitionedAt: $PropType['timestamp'] | undefined;
+    readonly rootCid: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TransitionId'
+     *   display name: 'SchemeEntryId'
      */
-    readonly transitionId: $PropType['string'];
+    readonly schemeEntryId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TriggeredBy'
+     *   display name: 'StorageBackend'
      */
-    readonly triggeredBy: $PropType['string'] | undefined;
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -114,38 +115,44 @@ export namespace PhaseTransition {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<PhaseTransition, PhaseTransition.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isco1221Receipt, Isco1221Receipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof PhaseTransition.Props = keyof PhaseTransition.Props,
-  > = $Osdk.Instance<PhaseTransition, OPTIONS, K>;
+    K extends keyof Isco1221Receipt.Props = keyof Isco1221Receipt.Props,
+  > = $Osdk.Instance<Isco1221Receipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof PhaseTransition.Props = keyof PhaseTransition.Props,
+    K extends keyof Isco1221Receipt.Props = keyof Isco1221Receipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface PhaseTransition extends $ObjectTypeDefinition {
+export interface Isco1221Receipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'PhaseTransition';
-  primaryKeyApiName: 'transitionId';
+  apiName: 'Isco1221Receipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: PhaseTransition.ObjectSet;
-    props: PhaseTransition.Props;
-    linksType: PhaseTransition.Links;
-    strictProps: PhaseTransition.StrictProps;
-    requiredProps: 'transitionId';
-    apiName: 'PhaseTransition';
-    description: 'A record of state transitions within the langgraph StateGraph pipeline for a sales operation.';
-    displayName: 'Phase Transition';
+    objectSet: Isco1221Receipt.ObjectSet;
+    props: Isco1221Receipt.Props;
+    linksType: Isco1221Receipt.Links;
+    strictProps: Isco1221Receipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Isco1221Receipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ISCO-1221.';
+    displayName: 'ISCO-1221 Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -153,18 +160,24 @@ export interface PhaseTransition extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      operation: $ObjectMetadata.Link<SalesOperation, false>;
+      schemeEntry: $ObjectMetadata.Link<Isco1221SchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'transitionId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -186,51 +199,45 @@ export interface PhaseTransition extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FromPhase'
-       */
-      fromPhase: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsInterrupt'
+       *   display name: 'OntologyVerificationState'
        */
-      isInterrupt: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'OperationId'
+       *   display name: 'ReceiptId'
        */
-      operationId: $PropertyDef<'string', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ToPhase'
+       *   display name: 'RepositoryAnchorId'
        */
-      toPhase: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TransitionedAt'
+       *   display name: 'RootCid'
        */
-      transitionedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TransitionId'
+       *   display name: 'SchemeEntryId'
        */
-      transitionId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TriggeredBy'
+       *   display name: 'StorageBackend'
        */
-      triggeredBy: $PropertyDef<'string', 'nullable', 'single'>;
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -243,22 +250,28 @@ export interface PhaseTransition extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.PhaseTransition';
+    rid: 'ri.Isco1221Receipt';
     status: 'ACTIVE';
-    titleProperty: 'transitionId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const PhaseTransition = {
+export const Isco1221Receipt = {
   type: 'object',
-  apiName: 'PhaseTransition',
+  apiName: 'Isco1221Receipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'transitionId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.PhaseTransition',
+    rid: 'ri.Isco1221Receipt',
   },
-} satisfies PhaseTransition & { internalDoNotUseMetadata: { rid: string } } as PhaseTransition;
+} satisfies Isco1221Receipt & { internalDoNotUseMetadata: { rid: string } } as Isco1221Receipt;
